@@ -37,7 +37,7 @@ from keyboards.vk_keyboards import (
     build_settings_keyboard,
 )
 from utils.logger import get_logger
-from utils.text import sanitize_user_text, split_long_message
+from utils.text import format_markdown_for_vk, sanitize_user_text, split_long_message
 from utils.vk_helpers import TypingIndicator, send_thinking_status
 
 logger = get_logger(__name__)
@@ -387,12 +387,15 @@ async def handle_ai_chat_message(message: Message) -> None:
             temperature=profile.settings.temperature,
         )
 
-    # Сохраняем запрос и ответ в JSON-историю активного диалога (если это не техническая ошибка)
+    # Очищаем ответ от Markdown-символов (**жирный**, ### заголовки и т.д.), которые VK не рендерит
+    clean_answer = format_markdown_for_vk(ai_response.content)
+
+    # Сохраняем запрос и отформатированный ответ в JSON-историю активного диалога (если это не техническая ошибка)
     if ai_response.provider != "fallback_local":
         await memory_manager.save_turn(
             user_id=user_id,
             user_text=user_text,
-            assistant_text=ai_response.content,
+            assistant_text=clean_answer,
             usage=ai_response.usage,
         )
 
@@ -402,7 +405,7 @@ async def handle_ai_chat_message(message: Message) -> None:
         footer_parts.append(f"⚡️ {ai_response.usage.total_tokens} ток. ({ai_response.model})")
 
     footer = "\n\n──────────────\n" + " | ".join(footer_parts)
-    full_reply = f"{ai_response.content}{footer}"
+    full_reply = f"{clean_answer}{footer}"
 
     chunks = split_long_message(full_reply, max_length=settings.vk_max_message_length)
     for idx, chunk in enumerate(chunks):
