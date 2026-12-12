@@ -1,0 +1,24 @@
+# Виртуальное окружение
+.venv/
+venv/
+env/
+
+# Секреты и конфигурация окружения
+.env
+
+# Персональные JSON-данные пользователей
+users/*.json
+users/*.tmp
+
+# Кэш Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Системные и IDE файлы
+.DS_Store
+.idea/
+.vscode/
